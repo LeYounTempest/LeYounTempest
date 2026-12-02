@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeYounTempest</title>
-<meta name="description" content="Modelos 3D, páginas web y juegos. Portafolio de LeYounTempest con Aurelia (mi OC), Alice (IA local), Monster Siege y un RTS en desarrollo.">
+<meta name="description" content="Modelos 3D, páginas web y juegos. Portafolio de LeYounTempest con Aurelia (mi OC), Alice (IA local) y Monster Siege.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -201,14 +201,6 @@ section.alt { background: var(--bg-alt); }
 .tile h3 { font-size: 21px; margin: var(--sp-3) 0 var(--sp-1); }
 .tile p { font-size: 17px; color: var(--ink-dim); margin: 0; }
 
-/* bitácora */
-.log { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
-.log li { position: relative; padding: 0 0 var(--sp-4) var(--sp-4); }
-.log li::before { content: ""; position: absolute; left: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
-.log li.next::before { background: var(--bg); border: 2px solid var(--accent); }
-.log time { font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.log h3 { font-size: 23px; margin: var(--sp-1) 0 var(--sp-2); }
-
 /* servicios */
 .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
 .svc .card { padding: var(--sp-4) var(--sp-4) var(--sp-5); }
@@ -275,7 +267,6 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
       <a href="#aurelia">Aurelia</a>
       <a href="#alice">Alice</a>
       <a href="#modelos">Modelos 3D</a>
-      <a href="#rts">RTS</a>
       <a href="#servicios">Servicios</a>
       <a href="#apoyo">Apoyo</a>
     </nav>
@@ -305,7 +296,7 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
       <div class="hero-text">
         <p class="kicker">Guatemala · Modelos 3D · Web · Juegos</p>
         <h1>LeYoun<em>Tempest</em></h1>
-        <p class="lead">Hago <strong>modelos 3D</strong>, <strong>páginas web</strong> y <strong>juegos</strong>. Aquí están Aurelia, mi OC, mi IA local Alice, los modelos de Monster Siege y el avance de mi RTS.</p>
+        <p class="lead">Hago <strong>modelos 3D</strong>, <strong>páginas web</strong> y <strong>juegos</strong>. Aquí están Aurelia, mi OC, mi IA local Alice, y los modelos de Monster Siege.</p>
         <div class="cta">
           <a class="btn solid" href="#servicios">Ver servicios</a>
           <a class="btn ghost" href="#aurelia">Conocer a Aurelia</a>
@@ -538,29 +529,9 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
     </div>
   </section>
 
-  <section class="block" id="rts">
+  <section class="block" id="servicios">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">V</span><h2>Bitácora del RTS</h2></div>
-      <p class="dim reveal" style="margin-bottom:var(--sp-4)">Avances de mi juego de estrategia en tiempo real, en el orden en que pasan.</p>
-      <!-- Para sumar un avance, copia un <li> y ponlo arriba con la fecha nueva -->
-      <ol class="log reveal" reversed>
-        <li class="next">
-          <time datetime="2026-11-27">Próximo</time>
-          <h3>Primer avance jugable</h3>
-          <p class="dim">Aquí va la primera captura o video del RTS.</p>
-        </li>
-        <li>
-          <time datetime="2026-11-20">20 nov 2026</time>
-          <h3>Portafolio en línea</h3>
-          <p class="dim">Esta página abre la bitácora. Desde aquí publico cada avance del juego.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="block alt" id="servicios">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">VI</span><h2>Servicios</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">V</span><h2>Servicios</h2></div>
       <p class="dim reveal" style="margin-bottom:var(--sp-4)">Trabajo por proyecto. El precio depende del alcance; cotizo sin compromiso.</p>
       <div class="svc">
         <div class="card reveal">
@@ -582,9 +553,9 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
     </div>
   </section>
 
-  <section class="block" id="apoyo">
+  <section class="block alt" id="apoyo">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">VII</span><h2>Apóyame</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">VI</span><h2>Apóyame</h2></div>
       <div class="support reveal">
         <div class="goal">
           <p>Si te gusta lo que hago, puedes apoyarme en Ko-fi. Cada aporte va directo a mi medicina.</p>
