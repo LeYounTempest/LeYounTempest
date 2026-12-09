@@ -1,99 +1,128 @@
 #!/usr/bin/env python3
-"""Genera Directorio_Proveedores_Buscador.xlsx (sin macros): registro + directorio alfabetico con buscador."""
+"""Genera Directorio_Proveedores_Buscador.xlsx (sin macros):
+REGISTRO (datos + banco/cuenta) -> DIRECTORIO (A-Z + buscador) + LISTAS (bancos y tipos)."""
 import sys, xlsxwriter
 
 NAVY, BLUE, TURQ, TURQ_D, TURQ_L = '#0A2342', '#1F5FAE', '#17B8A6', '#0E9F8E', '#CDF3EE'
-BG, WHITE, INPUT_BG, GRAY, LINE = '#E8EEF5', '#FFFFFF', '#F3F7FC', '#5B6B7C', '#D5DEE9'
+BG, WHITE, GRAY, LINE = '#E8EEF5', '#FFFFFF', '#5B6B7C', '#D5DEE9'
 FONT, N = 'Segoe UI', 50
-DEMO = [('Papelería Central', '042233445'), ('Distribuidora Andina S.A.', '0991234567'),
-        ('Comercial Pacífico', '+593 98 765 4321'), ('Alimentos del Valle', '0987001122'),
-        ('Ferretería El Tornillo', '022345678'), ('Álvaro Peña Suministros', '0911222333')]
+BANCOS = ['Banco Industrial (BI)', 'Banrural', 'Banco G&T Continental', 'BAC Credomatic',
+          'BAM (Banco Agromercantil)', 'Bantrab']
+TIPOS = ['Ahorro', 'Monetaria', 'Plazo Fijo']
+DEMO = [('Papelería Central', '042233445', 'Banrural', 'Monetaria', '0123456789'),
+        ('Distribuidora Andina S.A.', '0991234567', 'Banco Industrial (BI)', 'Monetaria', '0004512367'),
+        ('Comercial Pacífico', '+502 5555 4321', 'BAC Credomatic', 'Ahorro', '900123456'),
+        ('Alimentos del Valle', '0987001122', 'Bantrab', 'Ahorro', '3301234'),
+        ('Ferretería El Tornillo', '022345678', 'BAM (Banco Agromercantil)', 'Plazo Fijo', '7701122')]
+
 
 def build(path, demo=False, term=''):
     wb = xlsxwriter.Workbook(path)
     wb.set_properties({'title': 'Directorio de Proveedores', 'author': 'Directorio de Proveedores'})
-    di = wb.add_worksheet('DIRECTORIO'); rg = wb.add_worksheet('REGISTRO')
-    di.set_tab_color(TURQ); rg.set_tab_color(NAVY)
+    di = wb.add_worksheet('DIRECTORIO'); rg = wb.add_worksheet('REGISTRO'); ls = wb.add_worksheet('LISTAS')
+    di.set_tab_color(TURQ); rg.set_tab_color(NAVY); ls.set_tab_color('#8FA3B8')
     F = lambda **k: wb.add_format({'font_name': FONT, 'font_size': 10, 'valign': 'vcenter', **k})
     bg = F(bg_color=BG)
 
-    # ---------------- REGISTRO (donde se escriben los datos) ----------------
+    # ---------------- LISTAS ----------------
+    ls.hide_gridlines(2); ls.set_column('A:A', 34); ls.set_column('B:B', 4); ls.set_column('C:C', 24)
+    hd = dict(bg_color=BLUE, font_color=WHITE, bold=True, indent=1)
+    ls.write('A1', 'BANCOS', F(**hd)); ls.write('C1', 'TIPOS DE CUENTA', F(**hd))
+    cell = F(border=1, border_color=LINE, indent=1, locked=False)
+    for i in range(20):
+        ls.write('A%d' % (i + 2), BANCOS[i] if i < len(BANCOS) else '', cell)
+        ls.write('C%d' % (i + 2), TIPOS[i] if i < len(TIPOS) else '', cell)
+    ls.write('E1', 'Puede agregar más bancos o tipos en las celdas vacías: aparecerán en las listas del REGISTRO.',
+             F(italic=True, font_color=GRAY, font_size=9))
+
+    # ---------------- REGISTRO ----------------
     rg.hide_gridlines(2)
-    rg.set_column('A:A', 48); rg.set_column('B:B', 28); rg.set_column('C:C', 3, bg)
-    rg.set_column('D:D', 8, F(font_color='#FFFFFF'), {'hidden': True})
+    for c, w in (('A', 40), ('B', 18), ('C', 28), ('D', 16), ('E', 24)):
+        rg.set_column('%s:%s' % (c, c), w)
+    rg.set_column('F:F', 3, bg)
+    rg.set_column('G:G', 8, None, {'hidden': True})
     rg.set_row(0, 34)
-    rg.merge_range('A1:B1', 'REGISTRO DE PROVEEDORES', F(bg_color=NAVY, font_color=WHITE, bold=True, font_size=16, indent=1))
-    rg.merge_range('A2:B2', 'Escriba aquí los datos, en cualquier orden. El DIRECTORIO los ordena solo de la A a la Z.',
+    rg.merge_range('A1:E1', 'REGISTRO DE PROVEEDORES', F(bg_color=NAVY, font_color=WHITE, bold=True, font_size=16, indent=1))
+    rg.merge_range('A2:E2', 'Escriba los datos en cualquier orden. Banco y tipo de cuenta se eligen de la lista desplegable.'
+                   ' El DIRECTORIO los ordena solo de la A a la Z.',
                    F(bg_color=TURQ_L, italic=True, font_size=9, font_color=NAVY, indent=1))
     rg.write('A3', 'Proveedores registrados:', F(bold=True, font_color=GRAY, indent=1))
     rg.write_formula('B3', '=COUNTA($A$5:$A$54)&" / %d"' % N, F(bold=True, font_color=TURQ_D), '0 / %d' % N)
-    hd = dict(bg_color=BLUE, font_color=WHITE, bold=True, indent=1)
-    rg.write('A4', 'NOMBRE DEL PROVEEDOR', F(**hd)); rg.write('B4', 'TELÉFONO', F(**hd))
+    for col, t in zip('ABCDE', ['NOMBRE DEL PROVEEDOR', 'TELÉFONO', 'BANCO', 'TIPO DE CUENTA', 'NÚMERO DE CUENTA']):
+        rg.write('%s4' % col, t, F(**hd))
     for i in range(N):
         r = 5 + i
         fm = F(num_format='@', border=1, border_color=LINE, indent=1, locked=False,
                bg_color='#F2F6FB' if i % 2 else WHITE)
-        if demo and i < len(DEMO):
-            rg.write_string('A%d' % r, DEMO[i][0], fm); rg.write_string('B%d' % r, DEMO[i][1], fm)
-        else:
-            rg.write_blank('A%d' % r, None, fm); rg.write_blank('B%d' % r, None, fm)
-        rg.write_formula('D%d' % r, '=IF(A%d="","",COUNTIF($A$5:$A$54,"<"&A%d)+COUNTIF($A$5:A%d,A%d))' % (r, r, r, r), None, '')
+        vals = DEMO[i] if demo and i < len(DEMO) else [None] * 5
+        for col, v in zip('ABCDE', vals):
+            if v is None: rg.write_blank('%s%d' % (col, r), None, fm)
+            else: rg.write_string('%s%d' % (col, r), v, fm)
+        rg.write_formula('G%d' % r, '=IF(A{r}="","",COUNTIF($A$5:$A$54,"<"&A{r})+COUNTIF($A$5:A{r},A{r}))'.format(r=r), None, '')
     rg.data_validation('A5:A54', {'validate': 'custom', 'value': '=COUNTIF($A$5:$A$54,A5)=1',
-        'error_title': 'Proveedor duplicado', 'error_message': 'Ese proveedor ya está registrado.',
-        'error_type': 'stop'})
-    rg.conditional_format('A5:A54', {'type': 'formula', 'criteria': '=AND(A5<>"",COUNTIF($A$5:$A$54,A5)>1)',
-                                     'format': wb.add_format({'bg_color': '#F8D7D3', 'font_color': '#9C2B20'})})
+        'error_title': 'Proveedor duplicado', 'error_message': 'Ese proveedor ya está registrado.'})
+    rg.data_validation('C5:C54', {'validate': 'list', 'source': '=OFFSET(LISTAS!$A$2,0,0,MAX(1,COUNTA(LISTAS!$A$2:$A$21)),1)',
+        'error_title': 'Banco', 'error_message': 'Elija un banco de la lista (puede agregar más en la hoja LISTAS).'})
+    rg.data_validation('D5:D54', {'validate': 'list', 'source': '=OFFSET(LISTAS!$C$2,0,0,MAX(1,COUNTA(LISTAS!$C$2:$C$21)),1)',
+        'error_title': 'Tipo de cuenta', 'error_message': 'Elija un tipo de la lista (puede agregar más en la hoja LISTAS).'})
+    rg.data_validation('E5:E54', {'validate': 'custom', 'value': '=OR(E5="",COUNTIF($E$5:$E$54,E5)=1)',
+        'error_title': 'Cuenta duplicada', 'error_message': 'Ese número de cuenta ya está registrado.'})
+    red = wb.add_format({'bg_color': '#F8D7D3', 'font_color': '#9C2B20'})
+    rg.conditional_format('A5:A54', {'type': 'formula', 'criteria': '=AND(A5<>"",COUNTIF($A$5:$A$54,A5)>1)', 'format': red})
+    rg.conditional_format('E5:E54', {'type': 'formula', 'criteria': '=AND(E5<>"",COUNTIF($E$5:$E$54,E5)>1)', 'format': red})
     rg.freeze_panes(4, 0)
     rg.protect('', {'select_locked_cells': True, 'select_unlocked_cells': True})
 
-    # ---------------- DIRECTORIO (ordenado + buscador) ----------------
+    # ---------------- DIRECTORIO ----------------
     di.hide_gridlines(2); di.hide_row_col_headers()
-    for col, w in (('A', 2.5), ('B', 7), ('C', 50), ('D', 26), ('E', 2.5)):
+    for col, w in (('A', 2.5), ('B', 6), ('C', 38), ('D', 18), ('E', 26), ('F', 15), ('G', 22), ('H', 2.5)):
         di.set_column('%s:%s' % (col, col), w, bg)
-    di.set_column('F:I', 10, F(font_color='#FFFFFF', bg_color=BG), {'hidden': True})
-    di.set_column('J:XFD', 9, bg)
-    for r, h in {1: 10, 2: 40, 3: 22, 4: 6, 5: 16, 6: 20, 7: 36, 8: 24, 9: 8, 10: 24}.items():
+    di.set_column('I:I', 3, bg)
+    di.set_column('J:O', 10, None, {'hidden': True})
+    di.set_column('P:XFD', 9, bg)
+    for r, h in {1: 10, 2: 40, 3: 22, 4: 6, 5: 16, 6: 20, 7: 36, 8: 24, 9: 8, 10: 26}.items():
         di.set_row(r - 1, h)
     navy = F(bg_color=NAVY)
     for r in (0, 1, 2):
-        for c in range(0, 5): di.write_blank(r, c, None, navy)
-    for c in range(0, 5): di.write_blank(3, c, None, F(bg_color=TURQ))
-    di.merge_range('B2:D2', 'DIRECTORIO DE PROVEEDORES', F(bg_color=NAVY, font_color=WHITE, bold=True, font_size=24, indent=1))
-    di.merge_range('B3:D3', 'Orden alfabético automático  ·  Buscador en tiempo real', F(bg_color=NAVY, font_color='#7FE3D6', indent=1))
-
-    di.merge_range('B6:D6', 'BUSCAR PROVEEDOR  (escriba el nombre, parte del nombre o del teléfono)',
+        for c in range(0, 8): di.write_blank(r, c, None, navy)
+    for c in range(0, 8): di.write_blank(3, c, None, F(bg_color=TURQ))
+    di.merge_range('B2:G2', 'DIRECTORIO DE PROVEEDORES', F(bg_color=NAVY, font_color=WHITE, bold=True, font_size=24, indent=1))
+    di.merge_range('B3:G3', 'Orden alfabético automático  ·  Buscador en tiempo real  ·  Banco y cuenta',
+                   F(bg_color=NAVY, font_color='#7FE3D6', indent=1))
+    di.merge_range('B6:G6', 'BUSCAR PROVEEDOR  (nombre, teléfono, banco, tipo de cuenta o número de cuenta)',
                    F(bg_color=BG, bold=True, font_size=9, font_color=GRAY))
-    di.merge_range('B7:D7', term, F(bg_color=WHITE, font_size=16, font_color=NAVY, border=2, border_color=TURQ,
+    di.merge_range('B7:G7', term, F(bg_color=WHITE, font_size=16, font_color=NAVY, border=2, border_color=TURQ,
                                     indent=1, num_format='@', locked=False))
-    di.merge_range('B8:D8', '', F(bg_color=BG, bold=True, font_size=10, font_color=BLUE))
-    di.write_formula('B8', '=IF($I$9=0,"✖  No existe ningún proveedor con esos datos.",'
-                           'IF($B$7="","Mostrando todos los proveedores: "&$I$9,'
-                           '"✔  Coincidencias encontradas: "&$I$9))',
-                     F(bg_color=BG, bold=True, font_color=BLUE), '')
-    th = dict(bg_color=NAVY, font_color=WHITE, bold=True, font_size=10)
-    di.write('B10', 'N°', F(**dict(th, align='center'))); di.write('C10', 'NOMBRE DEL PROVEEDOR', F(**dict(th, indent=1)))
-    di.write('D10', 'NÚMERO DE TELÉFONO', F(**dict(th, indent=1)))
-    di.write('I9', 0)  # se reemplaza por fórmula
-    di.write_formula('I9', '=MAX($I$11:$I$60)', None, 0)
+    di.merge_range('B8:G8', '', F(bg_color=BG, bold=True, font_color=BLUE))
+    di.write_formula('B8', '=IF($O$9=0,"✖  No existe ningún proveedor con esos datos.",'
+                           'IF($B$7="","Mostrando todos los proveedores: "&$O$9,'
+                           '"✔  Coincidencias encontradas: "&$O$9))', F(bg_color=BG, bold=True, font_color=BLUE), '')
+    th = dict(bg_color=NAVY, font_color=WHITE, bold=True, font_size=9)
+    di.write('B10', 'N°', F(**dict(th, align='center')))
+    for col, t in zip('CDEFG', ['NOMBRE DEL PROVEEDOR', 'TELÉFONO', 'BANCO', 'TIPO DE CUENTA', 'NÚMERO DE CUENTA']):
+        di.write('%s10' % col, t, F(**dict(th, indent=1)))
+    di.write_formula('O9', '=MAX($O$11:$O$60)', None, 0)
+    di.write('O10', 0)
+    src = {'J': 'A', 'K': 'B', 'L': 'C', 'M': 'D', 'N': 'E'}
     for k in range(1, N + 1):
         r = 10 + k
         z = '#F2F6FB' if k % 2 == 0 else WHITE
-        base = dict(bg_color=z, font_size=11, font_color=NAVY, bottom=1, bottom_color=LINE)
+        base = dict(bg_color=z, font_size=10, font_color=NAVY, bottom=1, bottom_color=LINE, indent=1, num_format='@')
         di.set_row(r - 1, 22)
-        # auxiliares: nombre y telefono en orden alfabetico + marca de coincidencia
-        di.write_formula('F%d' % r, '=IFERROR(INDEX(REGISTRO!$A$5:$A$54,MATCH(%d,REGISTRO!$D$5:$D$54,0)),"")' % k, None, '')
-        di.write_formula('G%d' % r, '=IF(F%d="","",IFERROR(INDEX(REGISTRO!$B$5:$B$54,MATCH(%d,REGISTRO!$D$5:$D$54,0))&"",""))' % (r, k), None, '')
-        di.write_formula('I%d' % r, '=IF(F{r}="","",IF(OR($B$7="",ISNUMBER(SEARCH($B$7,F{r})),ISNUMBER(SEARCH($B$7,G{r}))),MAX($I$10:I{p})+1,""))'.format(r=r, p=r - 1), None, '')
-        di.write_formula('B%d' % r, '=IF(ROWS($B$11:B%d)<=$I$9,ROWS($B$11:B%d),"")' % (r, r), F(**dict(base, align='center', font_color=GRAY, num_format='0')), '')
-        di.write_formula('C%d' % r, '=IF(B%d="","",INDEX($F$11:$F$60,MATCH(B%d,$I$11:$I$60,0)))' % (r, r), F(**dict(base, indent=1)), '')
-        di.write_formula('D%d' % r, '=IF(B%d="","",INDEX($G$11:$G$60,MATCH(B%d,$I$11:$I$60,0)))' % (r, r), F(**dict(base, indent=1, num_format='@')), '')
-    di.write('I10', 0)
-    di.conditional_format('B11:D60', {'type': 'formula', 'criteria': '=$B11<>""', 'format': wb.add_format({'bottom': 1, 'bottom_color': LINE})})
+        di.write_formula('J%d' % r, '=IFERROR(INDEX(REGISTRO!$A$5:$A$54,MATCH(%d,REGISTRO!$G$5:$G$54,0)),"")' % k, None, '')
+        for h, s in list(src.items())[1:]:
+            di.write_formula('%s%d' % (h, r), '=IF($J%d="","",INDEX(REGISTRO!$%s$5:$%s$54,MATCH(%d,REGISTRO!$G$5:$G$54,0))&"")' % (r, s, s, k), None, '')
+        di.write_formula('O%d' % r, '=IF($J{r}="","",IF(OR($B$7="",ISNUMBER(SEARCH($B$7,$J{r}&"|"&$K{r}&"|"&$L{r}&"|"&$M{r}&"|"&$N{r}))),MAX($O$10:$O{p})+1,""))'.format(r=r, p=r - 1), None, '')
+        di.write_formula('B%d' % r, '=IF(ROWS($B$11:B%d)<=$O$9,ROWS($B$11:B%d),"")' % (r, r),
+                         F(**dict(base, align='center', font_color=GRAY, num_format='0', indent=0)), '')
+        for col, h in zip('CDEFG', 'JKLMN'):
+            di.write_formula('%s%d' % (col, r), '=IF($B%d="","",INDEX($%s$11:$%s$60,MATCH($B%d,$O$11:$O$60,0)))' % (r, h, h, r), F(**base), '')
     di.freeze_panes(10, 0)
     di.set_selection('B7'); di.activate()
     di.protect('', {'select_locked_cells': True, 'select_unlocked_cells': True})
-    di.set_landscape(); di.fit_to_pages(1, 0); di.print_area('A1:E60')
+    di.set_landscape(); di.fit_to_pages(1, 0); di.print_area('A1:H60')
     wb.close()
+
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'Directorio_Proveedores_Buscador.xlsx'
