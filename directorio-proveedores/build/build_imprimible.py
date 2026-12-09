@@ -35,7 +35,7 @@ def build(path, demo=False, datos=None):
         ws.set_row(r - 1, 22)
         z = ZEBRA if i % 2 else '#FFFFFF'
         b = dict(border=1, border_color=LINE, bg_color=z)
-        ws.write_formula('A%d' % r, '=IF(B%d="","",ROW()-3)' % r, F(**dict(b, align='center', font_color='#5B6B7C')), '')
+        ws.write_formula('A%d' % r, '=IF(B%d="","",ROW()-3)' % r, F(**dict(b, align='center', font_color='#5B6B7C')), (i + 1 if (datos and i < len(datos)) or (demo and not datos and i < len(DEMO)) else ''))
         vals = (datos[i][0], datos[i][1], None, None, None) if datos and i < len(datos) else (DEMO[i] if demo and i < len(DEMO) else [None] * 5)
         for col, v, extra in zip('BCDEF', vals, [{}, {}, {}, {}, {}]):
             fm = F(**dict(b, num_format='@', indent=1))
