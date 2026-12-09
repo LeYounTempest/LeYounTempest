@@ -10,7 +10,14 @@ DEMO = [('Papelería Central', '042233445', 'Banrural', 'Monetaria', '0123456789
         ('Comercial Pacífico', '+502 5555 4321', 'BAC Credomatic', 'Ahorro', '900123456')]
 ROWS = 50
 
-def build(path, demo=False):
+import unicodedata
+def _clave(n):
+    d = unicodedata.normalize('NFD', n.casefold())
+    return ''.join(c for c in d if unicodedata.category(c) != 'Mn')
+
+def build(path, demo=False, datos=None):
+    ROWS = max(50, len(datos) + 6) if datos else 50
+    datos = sorted(datos, key=lambda x: _clave(x[0])) if datos else None
     wb = xlsxwriter.Workbook(path)
     ws = wb.add_worksheet('Proveedores')
     F = lambda **k: wb.add_format({'font_name': 'Arial', 'font_size': 11, 'valign': 'vcenter', **k})
@@ -29,7 +36,7 @@ def build(path, demo=False):
         z = ZEBRA if i % 2 else '#FFFFFF'
         b = dict(border=1, border_color=LINE, bg_color=z)
         ws.write_formula('A%d' % r, '=IF(B%d="","",ROW()-3)' % r, F(**dict(b, align='center', font_color='#5B6B7C')), '')
-        vals = DEMO[i] if demo and i < len(DEMO) else [None] * 5
+        vals = (datos[i][0], datos[i][1], None, None, None) if datos and i < len(datos) else (DEMO[i] if demo and i < len(DEMO) else [None] * 5)
         for col, v, extra in zip('BCDEF', vals, [{}, {}, {}, {}, {}]):
             fm = F(**dict(b, num_format='@', indent=1))
             if v is None: ws.write_blank('%s%d' % (col, r), None, fm)
@@ -50,4 +57,6 @@ def build(path, demo=False):
 
 if __name__ == '__main__':
     out = next((a for a in sys.argv[1:] if not a.startswith('--')), 'Proveedores_Imprimible.xlsx')
-    build(out, '--demo' in sys.argv); print('Generado:', out)
+    sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+    from datos_proveedores import DATOS
+    build(out, '--demo' in sys.argv, None if '--vacio' in sys.argv else DATOS); print('Generado:', out)
