@@ -47,4 +47,14 @@ DATOS = [
     ("Acumuladores Cesar", "+502 3281 8002"),
     ("Administración F3", "+502 4491 2668"),
     ("AG Bryan", "+502 3241 5086"),
+    # capturas 4-6
+    ("DIEGO VENTAS 1", "+502 3242 5123"),
+    ("Dulce Rodriguez- Alaisa", "+502 3165 4780"),
+    ("Estuardo Morales Sur Color", "+502 5531 7992"),
+    ("Carlos Ferrcat", "+502 3492 2699"),
+    ("Carlos- DISFERGO", "+502 4214 9124"),
+    ("Colindres Los Alamos", "+502 3994 8160"),
+    ("Alejandro Perez- GRUPO AP", "+502 5510 3366"),
+    ("Alexandra-DISTUN", "+502 4532 9943"),
+    ("Andrea- NOVEX", "+502 4149 7410"),
 ]
