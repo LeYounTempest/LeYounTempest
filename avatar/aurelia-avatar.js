@@ -1,18 +1,18 @@
 // AureliaAvatar: PNGTuber por capas (base + parche de boca + parche de ojos).
 // Lip-sync por RMS de un AnalyserNode con histéresis; parpadeo aleatorio.
 export class AureliaAvatar {
-  constructor(root, { dir, onState } = {}) {
-    this.root = root; this.dir = dir; this.onState = onState;
+  constructor(root, { dir, meta, files, onState } = {}) {
+    this.root = root; this.dir = dir; this.meta = meta; this.files = files; this.onState = onState;
     this.mouthOpen = false; this.blinking = false; this._raf = 0;
     this.cfg = { open: 0.045, close: 0.025, minHold: 70, blinkMin: 2500, blinkMax: 6000, blinkMs: 130 };
     this._ready = this._load();
   }
   async _load() {
-    const meta = await (await fetch(`${this.dir}/capas.json`)).json();
+    const meta = this.meta ?? await (await fetch(`${this.dir}/capas.json`)).json();
     const [W, H] = meta.size;
     Object.assign(this.root.style, { position: 'relative', aspectRatio: `${W}/${H}`, containerType: 'size' });
     const mk = (file, r) => {
-      const im = new Image(); im.src = `${this.dir}/${file}`; im.decoding = 'async'; im.draggable = false;
+      const im = new Image(); im.src = this.files?.[file] ?? `${this.dir}/${file}`; im.decoding = 'async'; im.draggable = false;
       const s = im.style; s.position = 'absolute'; s.pointerEvents = 'none';
       if (r) { s.left = `${r[0] / W * 100}%`; s.top = `${r[1] / H * 100}%`; s.width = `${r[2] / W * 100}%`; s.height = `${r[3] / H * 100}%`; s.opacity = 0; }
       else { s.inset = 0; s.width = '100%'; s.height = '100%'; }
