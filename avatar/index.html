@@ -10,10 +10,12 @@
   button.on{background:#8b5cc0}
   input[type=range]{accent-color:#c04a7a}
   html.clean body{background:transparent} html.clean .ui{display:none}
+  #est button{padding:5px 12px;font-size:14px}
   #st{font:13px ui-monospace,monospace;opacity:.7}
 </style></head><body><main>
   <div id="av"></div>
   <div class="row ui"><button id="mic">🎤 Usar micrófono</button><label class="b">🎧 Cargar audio<input id="file" type="file" accept="audio/*" hidden></label><button id="bl">Parpadear</button><button id="rec">⏺ Grabar</button><select id="bg"><option value="#00ff00">fondo croma verde</option><option value="#0b0610">fondo oscuro</option><option value="#ffffff">fondo blanco</option></select></div>
+  <div class="row ui" id="est"></div>
   <div class="row ui"><span>Sensibilidad</span><input id="sens" type="range" min="5" max="100" value="45">
   <span>Movimiento</span><input id="mov" type="range" min="0" max="200" value="100"></div>
   <div id="st" class="ui">boca: cerrada · ojos: abiertos</div>
@@ -23,10 +25,20 @@ import { AureliaAvatar } from './aurelia-avatar.js';
 const q = new URLSearchParams(location.search);   // ?clean=1 → solo Aurelia sobre fondo transparente (OBS)
 if (q.get('clean')) document.documentElement.classList.add('clean');
 const $ = id => document.getElementById(id), st = $('st');
-const opts = { onState: s => st.textContent = `boca: ${s.mouthOpen ? 'ABIERTA' : 'cerrada'} · ojos: ${s.blinking ? 'CERRADOS' : 'abiertos'}` };
+const opts = { onState: s => { st.textContent = `${s.state} · boca: ${s.mouthOpen ? 'ABIERTA' : 'cerrada'} · ojos: ${s.blinking ? 'CERRADOS' : 'abiertos'}`; document.querySelectorAll('#est button').forEach(b => b.classList.toggle('on', b.dataset.s === s.state)); } };
 const av = new AureliaAvatar($('av'), window.__EMBED__ ?? { dir: '../assets/avatar/vestido', ...opts });
 av.onState = opts.onState; window.av = av;
 let ctx; const ensure = async () => (ctx ??= new AudioContext(), await ctx.resume(), ctx);
+const ETQ = { neutral: 'neutral', contenta: 'feliz', enfado: 'enojada', triste: 'triste', sorpresa: 'sorpresa', verguenza: 'vergüenza',
+  pensativa: 'pensativa', explicando: 'explicando', sentada: 'sentada', cuerpo_completo: 'cuerpo completo' };
+av.ready.then(() => {
+  av.stateNames.forEach((n, i) => {
+    const b = Object.assign(document.createElement('button'), { textContent: `${i + 1} ${ETQ[n] ?? n}`, title: `tecla ${i + 1}` });
+    b.dataset.s = n; b.onclick = () => av.setState(n); $('est').appendChild(b);
+  });
+  addEventListener('keydown', e => { const n = av.stateNames[+e.key - 1]; if (n) av.setState(n); });
+  if (q.get('state')) av.setState(q.get('state'), { ms: 1 });
+});
 let rec;
 $('rec').onclick = async () => {
   if (!rec) { await ensure(); rec = av.startRecording({ bg: $('bg').value }); $('rec').textContent = '⏹ Detener y guardar'; $('rec').classList.add('on'); return; }

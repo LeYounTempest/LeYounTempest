@@ -6,7 +6,7 @@ outfit = sys.argv[1] if len(sys.argv) > 1 else "vestido"
 d = root / "assets/avatar" / outfit
 meta = json.loads((d / "capas.json").read_text())
 files = {f: "data:image/webp;base64," + base64.b64encode((d / f).read_bytes()).decode()
-         for f in [meta["base"], *[l["file"] for l in meta["layers"].values()]]}
+         for f in [*[s["file"] for s in meta["states"].values()], *[l["file"] for l in meta["layers"].values()]]}
 js = (root / "avatar/aurelia-avatar.js").read_text().replace("export class", "class")
 html = (root / "avatar/index.html").read_text()
 embed = f"window.__EMBED__ = {{ meta: {json.dumps(meta)}, files: {json.dumps(files)}, onState: null }};\n{js}\n"

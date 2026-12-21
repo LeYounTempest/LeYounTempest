@@ -3,7 +3,109 @@
     1024,
     1536
   ],
-  "base": "base.webp",
+  "base": "neutral.webp",
+  "states": {
+    "contenta": {
+      "file": "contenta.webp",
+      "neck": [
+        512,
+        490
+      ],
+      "hs": 1.0,
+      "parches": false,
+      "registro": 0.985
+    },
+    "cuerpo_completo": {
+      "file": "cuerpo_completo.webp",
+      "neck": [
+        516,
+        290
+      ],
+      "hs": 0.42,
+      "parches": false,
+      "registro": null
+    },
+    "enfado": {
+      "file": "enfado.webp",
+      "neck": [
+        512,
+        491
+      ],
+      "hs": 1.0,
+      "parches": false,
+      "registro": 0.959
+    },
+    "explicando": {
+      "file": "explicando.webp",
+      "neck": [
+        489,
+        505
+      ],
+      "hs": 1.026,
+      "parches": false,
+      "registro": 0.808
+    },
+    "neutral": {
+      "file": "neutral.webp",
+      "neck": [
+        512,
+        490
+      ],
+      "hs": 1.0,
+      "parches": true,
+      "registro": 1.0
+    },
+    "pensativa": {
+      "file": "pensativa.webp",
+      "neck": [
+        505,
+        509
+      ],
+      "hs": 1.026,
+      "parches": false,
+      "registro": 0.723
+    },
+    "sentada": {
+      "file": "sentada.webp",
+      "neck": [
+        400,
+        235
+      ],
+      "hs": 0.42,
+      "parches": false,
+      "registro": null
+    },
+    "sorpresa": {
+      "file": "sorpresa.webp",
+      "neck": [
+        512,
+        490
+      ],
+      "hs": 1.0,
+      "parches": false,
+      "registro": 0.952
+    },
+    "triste": {
+      "file": "triste.webp",
+      "neck": [
+        515,
+        498
+      ],
+      "hs": 1.0,
+      "parches": false,
+      "registro": 0.835
+    },
+    "verguenza": {
+      "file": "verguenza.webp",
+      "neck": [
+        515,
+        507
+      ],
+      "hs": 1.026,
+      "parches": false,
+      "registro": 0.821
+    }
+  },
   "layers": {
     "boca_abierta": {
       "file": "boca_abierta.webp",

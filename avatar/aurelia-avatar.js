@@ -2,11 +2,12 @@
 // Base + parche de boca + parche de ojos se componen en una textura 2D; un vertex shader
 // deforma una malla (respiración, balanceo, inclinación de cabeza, asentimiento, falda).
 // Sin capas separadas de pelo/ropa el movimiento es de cuerpo con retardo, no física real.
-const W = 1024, H = 1536, NECK_Y = 0.20, GRID = [48, 72];
+const W = 1024, H = 1536, GRID = [48, 72];
 
 const VS = `
 attribute vec2 a_uv;
-uniform float u_t, u_sway, u_tilt, u_breath, u_nod, u_zoom;
+uniform float u_t, u_sway, u_tilt, u_breath, u_nod, u_zoom, u_hs;
+uniform vec2 u_neck;
 varying vec2 v_uv;
 float sstep(float a, float b, float x){ float t = clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); }
 void main(){
@@ -14,18 +15,19 @@ void main(){
   vec2 px = a_uv * vec2(${W}.,${H}.);
   float h = 1.0 - a_uv.y;
   // inclinación de cabeza alrededor del cuello (peso suave: cuerpo no rota)
-  float headW = sstep(0.34, 0.15, a_uv.y);
-  vec2 pivot = vec2(512., ${NECK_Y}*${H}.);
+  float N = u_neck.y / ${H}.;
+  float headW = sstep(N + 0.07*u_hs, N - 0.01*u_hs, a_uv.y);
+  vec2 pivot = u_neck;
   vec2 d = px - pivot; float a = u_tilt * headW; float c = cos(a), s = sin(a);
   px = pivot + vec2(c*d.x - s*d.y, s*d.x + c*d.y);
   // balanceo del torso anclado abajo (el sprite está cortado por abajo)
   px.x += u_sway * pow(h, 1.6);
   // respiración: el pecho se expande y todo sube un poco
-  float chest = exp(-pow((a_uv.y-0.36)/0.09, 2.));
+  float chest = exp(-pow((a_uv.y-(N+0.05*u_hs))/(0.09*u_hs), 2.));
   px.x += (a_uv.x-0.5) * ${W}. * 0.012 * u_breath * chest;
-  px.y -= u_breath * 3.5 * pow(h, 2.);
+  px.y -= u_breath * 3.5 * u_hs * pow(h, 2.);
   // asentimiento al hablar
-  px.y += u_nod * 7. * headW;
+  px.y += u_nod * 7. * u_hs * headW;
   // falda ondeando, anclada abajo
   float sk = sstep(0.55, 0.8, a_uv.y) * (1. - sstep(0.90, 1.0, a_uv.y));
   px.x += sin(u_t*1.5 + a_uv.y*7.) * 2.2 * sk;
@@ -48,7 +50,11 @@ export class AureliaAvatar {
   async _load() {
     const meta = this.meta ?? await (await fetch(`${this.dir}/capas.json`)).json();
     const img = file => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = this.files?.[file] ?? `${this.dir}/${file}`; });
-    this.base = await img(meta.base);
+    this.states = {};
+    for (const [k, st] of Object.entries(meta.states ?? { neutral: { file: meta.base, neck: [512, 490], hs: 1, parches: true } }))
+      this.states[k] = { ...st, img: await img(st.file) };
+    this.state = 'neutral'; this._from = null; this._k = 1; this._fadeMs = 220;
+    this.neck = [...this.states.neutral.neck]; this.hs = this.states.neutral.hs;
     this.layers = {};
     for (const [k, l] of Object.entries(meta.layers)) this.layers[k] = { img: await img(l.file), rect: l.rect };
     this.comp = Object.assign(document.createElement('canvas'), { width: W, height: H });
@@ -81,7 +87,7 @@ export class AureliaAvatar {
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    this.u = Object.fromEntries(['u_t', 'u_sway', 'u_tilt', 'u_breath', 'u_nod', 'u_zoom'].map(n => [n, gl.getUniformLocation(p, n)]));
+    this.u = Object.fromEntries(['u_t', 'u_sway', 'u_tilt', 'u_breath', 'u_nod', 'u_zoom', 'u_hs', 'u_neck'].map(n => [n, gl.getUniformLocation(p, n)]));
   }
   _resize() {
     const r = this.root.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
@@ -89,15 +95,22 @@ export class AureliaAvatar {
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   }
   _recompose() {
-    const c = this.cctx; c.clearRect(0, 0, W, H); c.drawImage(this.base, 0, 0);
+    const c = this.cctx, cur = this.states[this.state]; c.clearRect(0, 0, W, H);
+    if (this._from && this._k < 1) { c.globalAlpha = 1; c.drawImage(this._from.img, 0, 0); c.globalAlpha = this._k; }
+    c.drawImage(cur.img, 0, 0); c.globalAlpha = 1;
     const put = l => c.drawImage(l.img, l.rect[0], l.rect[1], l.rect[2], l.rect[3]);
-    if (this.blinking) put(this.layers.ojos_cerrados);
-    if (this.mouthOpen) put(this.layers.boca_abierta);
+    // Los parches de boca/ojos están extraídos de `neutral`: solo valen sobre ese estado y sin transición.
+    if (cur.parches && this._k >= 1) { if (this.blinking) put(this.layers.ojos_cerrados); if (this.mouthOpen) put(this.layers.boca_abierta); }
     const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.comp);
   }
   _draw(t) {
     const { gl, u, cfg } = this, m = this.motion ? 1 : 0;
+    if (this._k < 1) {   // crossfade entre estados: textura y punto del cuello se interpolan
+      this._k = Math.min(1, (performance.now() - this._t0) / this._fadeMs); const e = this._k * this._k * (3 - 2 * this._k), a = this._from, b = this.states[this.state];
+      this.neck = [a.neck[0] + (b.neck[0] - a.neck[0]) * e, a.neck[1] + (b.neck[1] - a.neck[1]) * e]; this.hs = a.hs + (b.hs - a.hs) * e;
+      this._recompose(); if (this._k >= 1) { this._from = null; this._recompose(); }
+    }
     this.look += (this._lookT - this.look) * 0.06;                       // mirada: seguimiento suave del cursor
     this.nod += ((this.mouthOpen ? 1 : 0) * (0.4 + Math.min(this.energy * 6, 0.6)) - this.nod) * 0.18; // asentimiento
     const sway = (Math.sin(t * 0.55) * 7 + Math.sin(t * 1.17 + 1.3) * 2.5) * cfg.swayAmp * m;
@@ -105,7 +118,7 @@ export class AureliaAvatar {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_sway, sway); gl.uniform1f(u.u_tilt, tilt);
     gl.uniform1f(u.u_breath, Math.sin(t * 1.55) * cfg.breathAmp * m); gl.uniform1f(u.u_nod, this.nod * cfg.nodAmp * m);
-    gl.uniform1f(u.u_zoom, 0.93);
+    gl.uniform1f(u.u_zoom, 0.93); gl.uniform2f(u.u_neck, this.neck[0], this.neck[1]); gl.uniform1f(u.u_hs, this.hs);
     gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_SHORT, 0);
   }
   // Graba canvas (con fondo opaco: WebM del navegador no conserva alfa) + el audio conectado con attach().
@@ -123,7 +136,14 @@ export class AureliaAvatar {
     return { stop: () => new Promise(ok => { mr.onstop = () => { on = false; ok(new Blob(chunks, { type: 'video/webm' })); }; mr.stop(); }) };
   }
   freeze(t) { this._frozen = t; }   // para pruebas deterministas
-  _emit() { this.onState?.({ mouthOpen: this.mouthOpen, blinking: this.blinking }); }
+  _emit() { this.onState?.({ mouthOpen: this.mouthOpen, blinking: this.blinking, state: this.state }); }
+  get stateNames() { return Object.keys(this.states); }
+  // Cambia de expresión/pose con crossfade. Sin parches de boca/ojos fuera de `neutral` (ver README de herramientas).
+  setState(name, { ms = 220 } = {}) {
+    if (!this.states[name] || name === this.state) return;
+    this._from = { ...this.states[this.state], neck: [...this.neck], hs: this.hs }; this.state = name;
+    this._fadeMs = ms; this._k = 0; this._t0 = performance.now(); this._recompose(); this._emit();
+  }
   setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; this._recompose(); this._emit(); } }
   blink() {
     if (this.blinking) return; this.blinking = true; this._recompose(); this._emit();
