@@ -47,7 +47,7 @@ export class AureliaAvatar {
     this.mouthOpen = false; this.blinking = false; this._raf = 0; this._frozen = null;
     this.energy = 0; this.nod = 0; this.look = 0; this._lookT = 0;
     this.cfg = { open: 0.045, close: 0.025, minHold: 70, blinkMin: 2500, blinkMax: 6000, blinkMs: 130,
-                 swayAmp: 1, breathAmp: 1, nodAmp: 1, lookAmp: 1, hopPx: 62, gravity: 2.1 };
+                 swayAmp: 1, breathAmp: 1, nodAmp: 1, lookAmp: 1, hopPx: 62, gravity: 2.1, syllableHop: 0 };   // syllableHop: 0 = solo salta al cambiar de pose; >0 = también rebota al hablar (p. ej. 0.3)
     this._ready = this._load();
   }
   get ready() { return this._ready; }
@@ -161,7 +161,7 @@ export class AureliaAvatar {
   }
   // Impulso de salto (amount 1 ≈ hopPx píxeles del lienzo 1536). Enfriamiento corto para que no vibre.
   hop(amount = 1) { const now = performance.now(); if (now - this._lastHop < 110) return; this._lastHop = now; this.vy = Math.sqrt(2 * this.cfg.gravity * this.cfg.hopPx) * amount; }
-  setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; if (v && this.style === 'bounce') this.hop(0.55 + 0.45 * Math.min(1, this.energy / Math.max(this.peak, 1e-3))); this._recompose(); this._emit(); } }
+  setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; if (v && this.style === 'bounce' && this.cfg.syllableHop > 0) this.hop(this.cfg.syllableHop * (0.55 + 0.45 * Math.min(1, this.energy / Math.max(this.peak, 1e-3)))); this._recompose(); this._emit(); } }
   blink() {
     if (this.blinking) return; this.blinking = true; this._recompose(); this._emit();
     setTimeout(() => { this.blinking = false; this._recompose(); this._emit(); }, this.cfg.blinkMs);
