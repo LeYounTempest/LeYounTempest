@@ -108,6 +108,20 @@ export class AureliaAvatar {
     gl.uniform1f(u.u_zoom, 0.93);
     gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_SHORT, 0);
   }
+  // Graba canvas (con fondo opaco: WebM del navegador no conserva alfa) + el audio conectado con attach().
+  // bg: color CSS, p. ej. '#00ff00' para croma, o '#0b0610'. Devuelve { stop(): Promise<Blob> }.
+  startRecording({ bg = '#00ff00', fps = 60, bitrate = 8e6 } = {}) {
+    const out = Object.assign(document.createElement('canvas'), { width: this.canvas.width, height: this.canvas.height });
+    const c = out.getContext('2d'); let on = true;
+    const paint = () => { if (!on) return; c.fillStyle = bg; c.fillRect(0, 0, out.width, out.height); c.drawImage(this.canvas, 0, 0); requestAnimationFrame(paint); };
+    paint();
+    const stream = out.captureStream(fps);
+    this._rec?.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate }), chunks = [];
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data); mr.start(250);
+    return { stop: () => new Promise(ok => { mr.onstop = () => { on = false; ok(new Blob(chunks, { type: 'video/webm' })); }; mr.stop(); }) };
+  }
   freeze(t) { this._frozen = t; }   // para pruebas deterministas
   _emit() { this.onState?.({ mouthOpen: this.mouthOpen, blinking: this.blinking }); }
   setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; this._recompose(); this._emit(); } }
@@ -122,6 +136,7 @@ export class AureliaAvatar {
   // Conecta cualquier AudioNode (TTS, micrófono, <audio>) sin alterar su salida.
   attach(ctx, node) {
     const an = ctx.createAnalyser(); an.fftSize = 1024; node.connect(an);
+    this._actx = ctx; this._rec ??= ctx.createMediaStreamDestination(); node.connect(this._rec);
     const buf = new Float32Array(an.fftSize); let since = 0;
     const tick = t => {
       an.getFloatTimeDomainData(buf);
