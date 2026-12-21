@@ -1,0 +1,27 @@
+{
+  "size": [
+    1024,
+    1536
+  ],
+  "base": "base.webp",
+  "layers": {
+    "boca_abierta": {
+      "file": "boca_abierta.webp",
+      "rect": [
+        502,
+        386,
+        79,
+        59
+      ]
+    },
+    "ojos_cerrados": {
+      "file": "ojos_cerrados.webp",
+      "rect": [
+        431,
+        270,
+        226,
+        113
+      ]
+    }
+  }
+}

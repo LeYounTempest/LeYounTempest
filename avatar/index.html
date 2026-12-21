@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia · prueba PNGTuber</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0610;color:#e9dff0;font:16px Georgia,serif}
+  main{display:grid;gap:16px;justify-items:center;padding:16px}
+  #av{height:min(78vh,900px)}
+  button{font:inherit;padding:8px 16px;border-radius:999px;border:1px solid #8b5cc0;background:#2a1236;color:inherit;cursor:pointer}
+  #st{font:13px ui-monospace,monospace;opacity:.7}
+</style></head><body><main>
+  <div id="av"></div>
+  <div><button id="go">Probar voz (tono sintético)</button> <button id="bl">Parpadear</button></div>
+  <div id="st">boca: cerrada · ojos: abiertos</div>
+</main>
+<script type="module">
+import { AureliaAvatar } from './aurelia-avatar.js';
+const st = document.getElementById('st');
+const av = new AureliaAvatar(document.getElementById('av'), {
+  dir: '../assets/avatar/vestido',
+  onState: s => st.textContent = `boca: ${s.mouthOpen ? 'ABIERTA' : 'cerrada'} · ojos: ${s.blinking ? 'CERRADOS' : 'abiertos'}`
+});
+window.av = av;
+document.getElementById('bl').onclick = () => av.blink();
+document.getElementById('go').onclick = async () => {
+  const ctx = new AudioContext(); await ctx.resume();
+  const osc = ctx.createOscillator(), g = ctx.createGain(); osc.frequency.value = 180;
+  osc.connect(g); av.attach(ctx, g); // el analizador cuelga del nodo; no se envía a los altavoces
+  // envolvente tipo sílabas: ~4 Hz
+  const t0 = ctx.currentTime; osc.start();
+  for (let i = 0; i < 20; i++) { g.gain.setValueAtTime(0.25, t0 + i * 0.25); g.gain.setValueAtTime(0, t0 + i * 0.25 + 0.14); }
+  osc.stop(t0 + 5);
+};
+</script></body></html>
