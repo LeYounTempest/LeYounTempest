@@ -83,7 +83,7 @@ def main(d, pre, out):
     for name, r in reg.items():
         if name in ("hablando", "parpadeo", "parpadeo_hablando"): continue   # son variantes de neutral: viven como parches
         Image.open(d / f"{pre}_{name}.png").convert("RGBA").save(out / f"{name}.webp", quality=88, method=6)
-        estados[name] = dict(file=f"{name}.webp", neck=r["neck"], hs=r["hs"], parches=(name == "neutral"), registro=r["score"])
+        estados[name] = dict(file=f"{name}.webp", neck=r["neck"], hs=r["hs"], parches=(name not in MANUAL), registro=r["score"])
     meta = dict(size=[1024, 1536], base=estados["neutral"]["file"], states=estados, layers=capas)
     (out / "capas.json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta, indent=2))

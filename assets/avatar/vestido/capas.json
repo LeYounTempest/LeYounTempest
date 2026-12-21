@@ -12,7 +12,7 @@
         490
       ],
       "hs": 1.0,
-      "parches": false,
+      "parches": true,
       "registro": 0.985
     },
     "cuerpo_completo": {
@@ -32,7 +32,7 @@
         491
       ],
       "hs": 1.0,
-      "parches": false,
+      "parches": true,
       "registro": 0.959
     },
     "explicando": {
@@ -42,7 +42,7 @@
         505
       ],
       "hs": 1.026,
-      "parches": false,
+      "parches": true,
       "registro": 0.808
     },
     "neutral": {
@@ -62,7 +62,7 @@
         509
       ],
       "hs": 1.026,
-      "parches": false,
+      "parches": true,
       "registro": 0.723
     },
     "sentada": {
@@ -82,7 +82,7 @@
         490
       ],
       "hs": 1.0,
-      "parches": false,
+      "parches": true,
       "registro": 0.952
     },
     "triste": {
@@ -92,7 +92,7 @@
         498
       ],
       "hs": 1.0,
-      "parches": false,
+      "parches": true,
       "registro": 0.835
     },
     "verguenza": {
@@ -102,7 +102,7 @@
         507
       ],
       "hs": 1.026,
-      "parches": false,
+      "parches": true,
       "registro": 0.821
     }
   },
