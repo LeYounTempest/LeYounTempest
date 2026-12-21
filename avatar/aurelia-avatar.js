@@ -1,53 +1,137 @@
-// AureliaAvatar: PNGTuber por capas (base + parche de boca + parche de ojos).
-// Lip-sync por RMS de un AnalyserNode con histéresis; parpadeo aleatorio.
+// AureliaAvatar: PNGTuber por capas con movimiento por malla deformada (WebGL).
+// Base + parche de boca + parche de ojos se componen en una textura 2D; un vertex shader
+// deforma una malla (respiración, balanceo, inclinación de cabeza, asentimiento, falda).
+// Sin capas separadas de pelo/ropa el movimiento es de cuerpo con retardo, no física real.
+const W = 1024, H = 1536, NECK_Y = 0.20, GRID = [48, 72];
+
+const VS = `
+attribute vec2 a_uv;
+uniform float u_t, u_sway, u_tilt, u_breath, u_nod, u_zoom;
+varying vec2 v_uv;
+float sstep(float a, float b, float x){ float t = clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); }
+void main(){
+  v_uv = a_uv;
+  vec2 px = a_uv * vec2(${W}.,${H}.);
+  float h = 1.0 - a_uv.y;
+  // inclinación de cabeza alrededor del cuello (peso suave: cuerpo no rota)
+  float headW = sstep(0.34, 0.15, a_uv.y);
+  vec2 pivot = vec2(512., ${NECK_Y}*${H}.);
+  vec2 d = px - pivot; float a = u_tilt * headW; float c = cos(a), s = sin(a);
+  px = pivot + vec2(c*d.x - s*d.y, s*d.x + c*d.y);
+  // balanceo del torso anclado abajo (el sprite está cortado por abajo)
+  px.x += u_sway * pow(h, 1.6);
+  // respiración: el pecho se expande y todo sube un poco
+  float chest = exp(-pow((a_uv.y-0.36)/0.09, 2.));
+  px.x += (a_uv.x-0.5) * ${W}. * 0.012 * u_breath * chest;
+  px.y -= u_breath * 3.5 * pow(h, 2.);
+  // asentimiento al hablar
+  px.y += u_nod * 7. * headW;
+  // falda ondeando, anclada abajo
+  float sk = sstep(0.55, 0.8, a_uv.y) * (1. - sstep(0.90, 1.0, a_uv.y));
+  px.x += sin(u_t*1.5 + a_uv.y*7.) * 2.2 * sk;
+  vec2 q = px / vec2(${W}.,${H}.);
+  gl_Position = vec4((q.x*2.-1.)*u_zoom, (1.-q.y*2.)*u_zoom, 0., 1.);
+}`;
+const FS = `precision mediump float; uniform sampler2D u_tex; varying vec2 v_uv;
+void main(){ gl_FragColor = texture2D(u_tex, v_uv); }`;
+
 export class AureliaAvatar {
-  constructor(root, { dir, meta, files, onState } = {}) {
-    this.root = root; this.dir = dir; this.meta = meta; this.files = files; this.onState = onState;
-    this.mouthOpen = false; this.blinking = false; this._raf = 0;
-    this.cfg = { open: 0.045, close: 0.025, minHold: 70, blinkMin: 2500, blinkMax: 6000, blinkMs: 130 };
+  constructor(root, { dir, meta, files, onState, motion = true } = {}) {
+    Object.assign(this, { root, dir, meta, files, onState, motion });
+    this.mouthOpen = false; this.blinking = false; this._raf = 0; this._frozen = null;
+    this.energy = 0; this.nod = 0; this.look = 0; this._lookT = 0;
+    this.cfg = { open: 0.045, close: 0.025, minHold: 70, blinkMin: 2500, blinkMax: 6000, blinkMs: 130,
+                 swayAmp: 1, breathAmp: 1, nodAmp: 1, lookAmp: 1 };
     this._ready = this._load();
   }
+  get ready() { return this._ready; }
   async _load() {
     const meta = this.meta ?? await (await fetch(`${this.dir}/capas.json`)).json();
-    const [W, H] = meta.size;
-    Object.assign(this.root.style, { position: 'relative', aspectRatio: `${W}/${H}`, containerType: 'size' });
-    const mk = (file, r) => {
-      const im = new Image(); im.src = this.files?.[file] ?? `${this.dir}/${file}`; im.decoding = 'async'; im.draggable = false;
-      const s = im.style; s.position = 'absolute'; s.pointerEvents = 'none';
-      if (r) { s.left = `${r[0] / W * 100}%`; s.top = `${r[1] / H * 100}%`; s.width = `${r[2] / W * 100}%`; s.height = `${r[3] / H * 100}%`; s.opacity = 0; }
-      else { s.inset = 0; s.width = '100%'; s.height = '100%'; }
-      this.root.appendChild(im); return im.decode().then(() => im);
-    };
-    this.base = await mk(meta.base);
-    this.mouth = await mk(meta.layers.boca_abierta.file, meta.layers.boca_abierta.rect);
-    this.eyes = await mk(meta.layers.ojos_cerrados.file, meta.layers.ojos_cerrados.rect);
-    this._scheduleBlink();
+    const img = file => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = this.files?.[file] ?? `${this.dir}/${file}`; });
+    this.base = await img(meta.base);
+    this.layers = {};
+    for (const [k, l] of Object.entries(meta.layers)) this.layers[k] = { img: await img(l.file), rect: l.rect };
+    this.comp = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    this.cctx = this.comp.getContext('2d');
+    this.canvas = document.createElement('canvas');
+    Object.assign(this.root.style, { position: 'relative', aspectRatio: `${W}/${H}` });
+    Object.assign(this.canvas.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' });
+    this.root.appendChild(this.canvas);
+    this._initGL(); this._ro = new ResizeObserver(() => this._resize()); this._ro.observe(this.root); this._resize();
+    this._recompose(); this._scheduleBlink();
+    this._pt = e => { const r = this.root.getBoundingClientRect(); this._lookT = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)); };
+    addEventListener('pointermove', this._pt);
+    this._loop = t => { this._draw(this._frozen ?? t / 1000); this._raf = requestAnimationFrame(this._loop); };
+    this._raf = requestAnimationFrame(this._loop);
     return this;
   }
-  get ready() { return this._ready; }
+  _initGL() {
+    const gl = this.gl = this.canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+    if (!gl) throw new Error('WebGL no disponible');
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const p = this.prog = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+    const [nx, ny] = GRID, uv = [], idx = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) uv.push(i / nx, j / ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+    this.nIdx = idx.length;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(p, 'a_uv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.u = Object.fromEntries(['u_t', 'u_sway', 'u_tilt', 'u_breath', 'u_nod', 'u_zoom'].map(n => [n, gl.getUniformLocation(p, n)]));
+  }
+  _resize() {
+    const r = this.root.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    this.canvas.width = Math.max(1, Math.round(r.width * d)); this.canvas.height = Math.max(1, Math.round(r.height * d));
+    this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+  }
+  _recompose() {
+    const c = this.cctx; c.clearRect(0, 0, W, H); c.drawImage(this.base, 0, 0);
+    const put = l => c.drawImage(l.img, l.rect[0], l.rect[1], l.rect[2], l.rect[3]);
+    if (this.blinking) put(this.layers.ojos_cerrados);
+    if (this.mouthOpen) put(this.layers.boca_abierta);
+    const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.comp);
+  }
+  _draw(t) {
+    const { gl, u, cfg } = this, m = this.motion ? 1 : 0;
+    this.look += (this._lookT - this.look) * 0.06;                       // mirada: seguimiento suave del cursor
+    this.nod += ((this.mouthOpen ? 1 : 0) * (0.4 + Math.min(this.energy * 6, 0.6)) - this.nod) * 0.18; // asentimiento
+    const sway = (Math.sin(t * 0.55) * 7 + Math.sin(t * 1.17 + 1.3) * 2.5) * cfg.swayAmp * m;
+    const tilt = (Math.sin(t * 0.5 + 1.0) * 0.010 + this.look * 0.035 * cfg.lookAmp + this.nod * 0.012 * Math.sin(t * 9)) * m;
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_sway, sway); gl.uniform1f(u.u_tilt, tilt);
+    gl.uniform1f(u.u_breath, Math.sin(t * 1.55) * cfg.breathAmp * m); gl.uniform1f(u.u_nod, this.nod * cfg.nodAmp * m);
+    gl.uniform1f(u.u_zoom, 0.93);
+    gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_SHORT, 0);
+  }
+  freeze(t) { this._frozen = t; }   // para pruebas deterministas
   _emit() { this.onState?.({ mouthOpen: this.mouthOpen, blinking: this.blinking }); }
-  setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; this.mouth.style.opacity = v ? 1 : 0; this._emit(); } }
+  setMouth(v) { if (v !== this.mouthOpen) { this.mouthOpen = v; this._recompose(); this._emit(); } }
   blink() {
-    if (this.blinking) return; this.blinking = true; this.eyes.style.opacity = 1; this._emit();
-    setTimeout(() => { this.blinking = false; this.eyes.style.opacity = 0; this._emit(); }, this.cfg.blinkMs);
+    if (this.blinking) return; this.blinking = true; this._recompose(); this._emit();
+    setTimeout(() => { this.blinking = false; this._recompose(); this._emit(); }, this.cfg.blinkMs);
   }
   _scheduleBlink() {
     const { blinkMin: a, blinkMax: b } = this.cfg;
     this._blinkT = setTimeout(() => { this.blink(); this._scheduleBlink(); }, a + Math.random() * (b - a));
   }
-  // Conecta cualquier AudioNode (voz TTS, micrófono, <audio>) sin alterar su salida.
+  // Conecta cualquier AudioNode (TTS, micrófono, <audio>) sin alterar su salida.
   attach(ctx, node) {
     const an = ctx.createAnalyser(); an.fftSize = 1024; node.connect(an);
     const buf = new Float32Array(an.fftSize); let since = 0;
-    const tick = (t) => {
+    const tick = t => {
       an.getFloatTimeDomainData(buf);
       let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-      const rms = Math.sqrt(s / buf.length);
+      const rms = this.energy = Math.sqrt(s / buf.length);
       const want = this.mouthOpen ? rms > this.cfg.close : rms > this.cfg.open;
       if (want !== this.mouthOpen && t - since >= this.cfg.minHold) { this.setMouth(want); since = t; }
-      this._raf = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
     };
-    this._raf = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   }
-  destroy() { cancelAnimationFrame(this._raf); clearTimeout(this._blinkT); this.root.replaceChildren(); }
+  destroy() { cancelAnimationFrame(this._raf); clearTimeout(this._blinkT); removeEventListener('pointermove', this._pt); this._ro?.disconnect(); this.root.replaceChildren(); }
 }
