@@ -6,13 +6,16 @@
                Los parches de boca/ojos vienen ya colocados y escalados para cada expresión.
   compuestos/  <x>__ojosAbiertos_bocaCerrada.png, __ojosAbiertos_bocaAbierta, __ojosCerrados_bocaCerrada, __ojosCerrados_bocaAbierta
                4 imágenes completas por expresión (sin deriva de textura: salen de la misma base). Para apps de intercambio de imagen.
+  stickers/    El pack "para editor de video": NN_<expresion>_{cerrada,hablando,parpadeo}.png, imágenes completas y alineadas (mismo lienzo),
+               listas para ir cambiando entre ellas en la línea de tiempo (CapCut, Premiere, DaVinci...). Sin capas que apilar.
 Uso: python3 herramientas/avatar_exportar.py [atuendo=vestido] [salida=exportar]"""
 import sys, json, pathlib
 from PIL import Image
 root = pathlib.Path(__file__).resolve().parent.parent
 outfit = sys.argv[1] if len(sys.argv) > 1 else "vestido"; out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "exportar") / outfit
 d = root / "assets/avatar" / outfit; m = json.loads((d / "capas.json").read_text()); W, H = m["size"]
-(out / "capas").mkdir(parents=True, exist_ok=True); (out / "compuestos").mkdir(exist_ok=True)
+(out / "capas").mkdir(parents=True, exist_ok=True); (out / "compuestos").mkdir(exist_ok=True); (out / "stickers").mkdir(exist_ok=True)
+ALIAS = {"contenta": "feliz", "enfado": "enojada", "verguenza": "verguenza", "cuerpo_completo": "cuerpo_completo"}; N = 0
 patches = {k: (Image.open(d / v["file"]).convert("RGBA"), v["rect"]) for k, v in m["layers"].items()}
 def colocar(img, rect, st):   # punto de neutral → estado: cuello + (p - (512,490))·hs   (mismo cálculo que el reproductor)
     x, y, w, h = rect; k = st["hs"]; lienzo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -20,9 +23,12 @@ def colocar(img, rect, st):   # punto de neutral → estado: cuello + (p - (512,
     return lienzo
 for name, st in m["states"].items():
     base = Image.open(d / st["file"]).convert("RGBA"); base.save(out / "capas" / f"estado_{name}.png", optimize=True)
-    if not st["parches"]: continue
+    N += 1; etq = f"{N:02d}_{ALIAS.get(name, name)}"
+    if not st["parches"]: base.save(out / "stickers" / f"{etq}.png", optimize=True); continue
     boca = colocar(*patches["boca_abierta"], st); ojos = colocar(*patches["ojos_cerrados"], st)
     boca.save(out / "capas" / f"boca_abierta__{name}.png", optimize=True); ojos.save(out / "capas" / f"ojos_cerrados__{name}.png", optimize=True)
+    ojos_c = base.copy(); ojos_c.alpha_composite(ojos); hab = base.copy(); hab.alpha_composite(boca)
+    base.save(out / "stickers" / f"{etq}_cerrada.png", optimize=True); hab.save(out / "stickers" / f"{etq}_hablando.png", optimize=True); ojos_c.save(out / "stickers" / f"{etq}_parpadeo.png", optimize=True)
     for oc in (0, 1):
         for ba in (0, 1):
             im = base.copy()
