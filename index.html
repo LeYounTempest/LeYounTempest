@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeYounTempest</title>
 <meta name="description" content="Modelos 3D, páginas web, juegos y apps. Portafolio de LeYounTempest con Tempest Chronium (mi navegador), Aurelia (mi OC y compañera de voz), Alice (IA local), Monster Siege, Nodo Cero, Crystalbound (mi mod de Minecraft) y mi música.">
+<meta name="theme-color" content="#0b0610">
+<link rel="icon" href="assets/marca/favicon.ico" sizes="any">
+<link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -58,7 +62,18 @@ a { color: inherit; }
 .top { position: relative; z-index: 10; background: var(--bg); }
 .top .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding-block: var(--sp-2) var(--sp-3); }
 .brand { font-weight: 700; font-size: 20px; letter-spacing: .01em; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand img { width: 34px; height: 34px; object-fit: contain; }
 .brand i { color: var(--accent); }
+/* Tempest Corp: la marca para trabajos con clientes */
+.marca { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--sp-5); align-items: center; margin-bottom: var(--sp-5); }
+.marca img { display: block; width: 100%; height: auto; }
+.marca p { margin: 0 0 var(--sp-3); max-width: 34em; }
+.marca p:last-child { margin: 0; }
+.pie { display: flex; align-items: center; gap: var(--sp-3); }
+.pie img { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.pie strong { display: block; color: var(--ink); }
+@media (max-width: 640px) { .marca { grid-template-columns: 1fr; justify-items: center; gap: var(--sp-4); } .marca img { width: 210px; } .marca div { justify-self: stretch; } }
 .top nav { display: flex; gap: var(--sp-1) var(--sp-3); flex-wrap: wrap; font-size: 16px; color: var(--ink-dim); }
 .top nav a { text-decoration: none; }
 .top nav a:hover { color: var(--ink); }
@@ -300,7 +315,7 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#inicio">LeYoun<i>Tempest</i></a>
+    <a class="brand" href="#inicio"><img src="assets/marca/rosa-simple.svg" width="34" height="34" alt=""><span>LeYoun<i>Tempest</i></span></a>
     <nav aria-label="Secciones">
       <a href="#tempest">Tempest Chronium</a>
       <a href="#aurelia">Aurelia</a>
@@ -857,7 +872,13 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
   <section class="block alt" id="servicios">
     <div class="wrap">
       <div class="sec-head reveal"><span class="sec-num">XI</span><h2>Servicios</h2></div>
-      <p class="dim reveal" style="margin-bottom:var(--sp-4)">Trabajo por proyecto. El precio depende del alcance; cotizo sin compromiso.</p>
+      <div class="marca reveal">
+        <img src="assets/marca/tempest-corp.svg" width="1030" height="1126" loading="lazy" alt="Logo de Tempest Corp: una rosa de cristal morada y azul, con el lema Even the Impossible Blooms">
+        <div>
+          <p><strong>Tempest Corp</strong> es mi marca para los trabajos con clientes: páginas web, modelos 3D, juegos y apps.</p>
+          <p class="dim">Trabajo por proyecto. El precio depende del alcance; cotizo sin compromiso.</p>
+        </div>
+      </div>
       <div class="svc">
         <div class="card reveal">
           <h3>Página web</h3>
@@ -904,7 +925,7 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
 </main>
 
 <footer>
-  <div class="wrap">© 2026 LeYounTempest · Guatemala · Todos los derechos reservados · Aurelia es un personaje original · Tempest Chronium es un proyecto propio</div>
+  <div class="wrap pie"><img src="assets/marca/rosa-cristal.svg" width="46" height="46" loading="lazy" alt=""><div><strong>LeYounTempest · Tempest Corp</strong>© 2026 LeYounTempest · Guatemala · Todos los derechos reservados · Aurelia es un personaje original · Tempest Chronium es un proyecto propio</div></div>
 </footer>
 
 <script>

@@ -1,0 +1,15 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tempest Corp">
+<title>Tempest Corp</title>
+<path fill="#6541DE" d="M4 27 15 13H34Q32 16 28 17L18 22 13 30 16 37 8 33Z"/>
+<path fill="#AC88FF" d="M4 27 15 13H34L18 20Z"/>
+<path fill="#9036EC" d="M37 2Q53 12 60 24L56 34 39 44 47 24Q44 21 33 19Q45 14 37 2Z"/>
+<path fill="#EE77DD" d="M37 2Q53 12 60 24L49 19Z"/>
+<path fill="#21D7CF" d="M60 24 56 34 39 44 49 29Z"/>
+<path fill="#2036BD" d="M18 31 21 25 31 21 44 25 32 50Z"/>
+<path fill="#19ADFF" d="M18 31 30 33 36 30 34 28 31 30 28 28 33 25 39 27 40 31 29 40Z"/>
+<path fill="#58D4FC" d="M21 25 31 21 39 23.5 29 24 24 30Z"/>
+<path fill="#9341E8" d="M1 31 23 43Q30 47 31 62L6 46Z"/>
+<path fill="#C497FF" d="M1 31 23 43 15 45Z"/>
+<path fill="#A072FA" d="M63 31 41 43Q34 47 33 62L58 46Z"/>
+<path fill="#78D2FE" d="M63 31 41 43 50 45Z"/>
+</svg>
