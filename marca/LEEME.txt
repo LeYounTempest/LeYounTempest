@@ -1,0 +1,54 @@
+TEMPEST CORP
+Even the Impossible Blooms
+
+GUÍA DE USO
+
+01-Original
+El PNG con fondo oscuro es el diseño aprobado. Los dos PNG transparentes
+conservan el acabado original del cristal. El logo tiene letras claras
+para colocar sobre fondos oscuros. La rosa se puede usar sola.
+
+02-Color
+Elige el archivo según el fondo donde colocarás el logo. Todos los
+archivos de esta carpeta son transparentes. Usa el logo con el lema
+en portadas y presentaciones. Si el lema pierde legibilidad, usa la
+versión sin lema. Para una cabecera pequeña, usa solo la rosa.
+
+03-Una-tinta
+Negro para facturas, sellos y papel blanco. Blanco para superficies
+oscuras. Puedes reducir la opacidad de cualquiera para crear una marca
+de agua. Para sellos pequeños, prueba la rosa sola a tamaño real.
+
+04-Rosa
+Usa la versión de cristal cuando haya espacio para apreciar los
+reflejos y la simple para avatares pequeños, menús y barras de título.
+Hay símbolos en negro y blanco para impresión a una tinta.
+
+05-Web
+El ICO incluye 16, 32, 48, 64, 128 y 256 px. El SVG y el PNG de 16 px
+tienen un centro simplificado. Los PNG de 32 a 512 px conservan la
+espiral. El icono táctil de Apple tiene fondo y mide 180 × 180 px.
+
+Si colocas esta carpeta junto al index.html de tu portafolio, puedes
+usar estas rutas relativas en el elemento head de la página.
+
+<link rel="icon" href="./05-Web/favicon.ico" sizes="any">
+<link rel="icon" href="./05-Web/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./05-Web/apple-touch-icon.png">
+
+06-Perfil
+Ambas imágenes miden 1024 × 1024 px. Tienen margen suficiente para
+el recorte circular. Elige el acabado de cristal para un perfil grande
+y el simplificado para las miniaturas.
+
+ARCHIVOS DE IMPRENTA
+Los SVG están dibujados con curvas y trazados. Las letras tienen
+contornos propios, así que no hace falta instalar fuentes. En el SVG
+de color, los gradientes recrean el brillo del original y pueden variar
+ligeramente. Puedes ampliar el SVG sin pixelarlo. Para conservar los
+reflejos exactos en pantalla usa la carpeta 01-Original.
+
+PORTAFOLIO
+LeYounTempest puede mantenerse como firma de creador junto a la rosa.
+El logo completo de Tempest Corp puede identificar a la empresa en
+Servicios y en el pie de la página.
