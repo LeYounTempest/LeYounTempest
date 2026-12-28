@@ -1,6 +1,8 @@
-# LeYounTempest
+# Tempest Corp
 
-Portafolio personal de LeYounTempest: sitio estático de una sola página (`index.html`), sin build ni dependencias.
+*Even the Impossible Blooms.* Founded by LeYounTempest.
+
+Portafolio de Tempest Corp: sitio estático de una sola página (`index.html`), sin build ni dependencias.
 
 © 2026 LeYounTempest. Todos los derechos reservados (ver [LICENSE](LICENSE)).
 
