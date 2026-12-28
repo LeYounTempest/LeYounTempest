@@ -70,9 +70,13 @@ a { color: inherit; }
 .marca img { display: block; width: 100%; height: auto; }
 .marca p { margin: 0 0 var(--sp-3); max-width: 34em; }
 .marca p:last-child { margin: 0; }
-.pie { display: flex; align-items: center; gap: var(--sp-3); }
-.pie img { width: 46px; height: 46px; object-fit: contain; flex: none; }
-.pie strong { display: block; color: var(--ink); }
+.pie { text-align: center; }
+.firma { display: grid; justify-items: center; gap: var(--sp-2); padding-block: var(--sp-4) var(--sp-5); }
+.firma img { width: 120px; height: 120px; }
+.firma p { margin: 0; font-size: 17px; }
+.firma .firma-nombre { font-size: clamp(30px, 7vw, 44px); font-weight: 700; letter-spacing: .14em; margin-right: -.14em; line-height: 1.1; color: var(--ink); }
+.firma .firma-lema { font-size: clamp(20px, 5vw, 25px); font-style: italic; color: #e9ddf2; }
+.legal { margin: 0; max-width: none; padding-top: var(--sp-4); border-top: 1px solid var(--line); font-size: 15px; }
 @media (max-width: 640px) { .marca { grid-template-columns: 1fr; justify-items: center; gap: var(--sp-4); } .marca img { width: 210px; } .marca div { justify-self: stretch; } }
 .top nav { display: flex; gap: var(--sp-1) var(--sp-3); flex-wrap: wrap; font-size: 16px; color: var(--ink-dim); }
 .top nav a { text-decoration: none; }
@@ -925,7 +929,16 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
 </main>
 
 <footer>
-  <div class="wrap pie"><img src="assets/marca/rosa-cristal.svg" width="46" height="46" loading="lazy" alt=""><div><strong>LeYounTempest · Tempest Corp</strong>© 2026 LeYounTempest · Guatemala · Todos los derechos reservados · Aurelia es un personaje original · Tempest Chronium es un proyecto propio</div></div>
+  <div class="wrap pie">
+    <!-- Firma de Tempest Corp: la misma en todos los proyectos propios. -->
+    <div class="firma" lang="en">
+      <img src="assets/marca/rosa-cristal.svg" width="120" height="120" loading="lazy" alt="">
+      <p class="firma-nombre">TEMPEST CORP</p>
+      <p class="firma-lema">Even the Impossible Blooms.</p>
+      <p>Founded by <a href="#inicio">LeYounTempest</a>.</p>
+    </div>
+    <p class="legal">© 2026 LeYounTempest · Guatemala · Todos los derechos reservados · Aurelia es un personaje original · Tempest Chronium es un proyecto propio</p>
+  </div>
 </footer>
 
 <script>
