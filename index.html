@@ -233,6 +233,8 @@ section.alt { background: var(--bg-alt); }
 @media (max-width: 860px) { .destacado { grid-template-columns: 1fr; } .tempest-arte { order: -1; } .funciones { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .funciones { grid-template-columns: 1fr; } .tempest-icono { width: 64px; height: 64px; border-radius: 16px; } }
 
+.web-cel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); max-width: 900px; margin-inline: auto; }
+@media (max-width: 560px) { .web-cel { grid-template-columns: repeat(3, 68%); gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px var(--sp-3); } .web-cel .shot { scroll-snap-align: start; } }
 .nuevo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
 .nuevo li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--ink-dim); font-size: 17px; }
 .nuevo time { color: var(--accent); font-weight: 700; }
@@ -307,6 +309,7 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
       <a href="#nodo-cero">Nodo Cero</a>
       <a href="#crystalbound">Crystalbound</a>
       <a href="#musica">Música</a>
+      <a href="#web">Web</a>
       <a href="#servicios">Servicios</a>
       <a href="#apoyo">Apoyo</a>
     </nav>
@@ -336,7 +339,7 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
       <div class="hero-text">
         <p class="kicker">Guatemala · Modelos 3D · Web · Juegos · Apps</p>
         <h1>LeYoun<em>Tempest</em></h1>
-        <p class="lead">Hago <strong>modelos 3D</strong>, <strong>páginas web</strong>, <strong>juegos</strong> y <strong>apps</strong>. Aquí están Tempest Chronium, mi navegador, Aurelia, mi OC, mis IA Alice y Aurelia, los modelos de Monster Siege, Nodo Cero, mi mod Crystalbound y mi música.</p>
+        <p class="lead">Hago <strong>modelos 3D</strong>, <strong>páginas web</strong>, <strong>juegos</strong> y <strong>apps</strong>. Aquí están Tempest Chronium, mi navegador, Aurelia, mi OC, mis IA Alice y Aurelia, los modelos de Monster Siege, Nodo Cero, mi mod Crystalbound, mi música y las páginas web que hago para clientes.</p>
         <div class="cta">
           <a class="btn solid" href="#tempest">Ver Tempest Chronium</a>
           <a class="btn ghost" href="#aurelia">Conocer a Aurelia</a>
@@ -807,15 +810,59 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
     </div>
   </section>
 
-  <section class="block" id="servicios">
+  <!-- X · Páginas web para clientes. Para agregar otra, copia el bloque .two y sus capturas (assets/web/). -->
+  <section class="block" id="web">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">X</span><h2>Servicios</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">X</span><h2>Páginas web</h2><span class="estado">En línea</span></div>
+      <div class="two reveal">
+        <div>
+          <h3 class="cancion-titulo">Favoritos de Mel</h3>
+          <p>La página de enlaces de <a href="https://www.instagram.com/mel.stephan" target="_blank" rel="noopener">@mel.stephan</a>, creadora de contenido de belleza en Guatemala. Reúne en un solo link sus productos recomendados, sus redes y sus colaboraciones con marcas.</p>
+          <div class="pill-row">
+            <span class="pill">Diseño a la medida</span>
+            <span class="pill">Pensada para celular</span>
+            <span class="pill">Panel de edición</span>
+          </div>
+          <a class="btn solid" style="margin-top:var(--sp-4)" href="https://melstephan.github.io" target="_blank" rel="noopener">Visitar la página</a>
+        </div>
+        <figure class="shot">
+          <picture><source type="image/webp" srcset="assets/web/mel-portada.webp 1280w"><img src="assets/web/mel-portada.jpg" width="1280" height="800" loading="lazy" decoding="async"
+               alt="Portada de Favoritos de Mel en computadora: título con letra manuscrita y foto de Mel con vestido blanco en unas gradas"></picture>
+          <figcaption>La portada, en computadora</figcaption>
+        </figure>
+      </div>
+      <div class="subbloque reveal">
+        <h3 class="eyebrow">Cómo funciona</h3>
+        <div class="web-cel">
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/web/mel-filtros.webp 640w"><img src="assets/web/mel-filtros.jpg" width="640" height="1280" loading="lazy" decoding="async"
+                 alt="Página en celular con botones para elegir tienda: Skincare en Guate, Farmasi, Temu y Shein"></picture>
+            <figcaption>Se filtra por tienda</figcaption>
+          </figure>
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/web/mel-productos.webp 640w"><img src="assets/web/mel-productos.jpg" width="640" height="1280" loading="lazy" decoding="async"
+                 alt="Página en celular con productos recomendados en dos columnas, cada uno con su nota y botón a la tienda"></picture>
+            <figcaption>Cada producto lleva a su tienda</figcaption>
+          </figure>
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/web/mel-panel.webp 640w"><img src="assets/web/mel-panel.jpg" width="640" height="1280" loading="lazy" decoding="async"
+                 alt="Panel de edición en celular con la lista de productos y los botones Ver cómo queda y Publicar"></picture>
+            <figcaption>Ella misma la edita desde el teléfono</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="servicios">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="sec-num">XI</span><h2>Servicios</h2></div>
       <p class="dim reveal" style="margin-bottom:var(--sp-4)">Trabajo por proyecto. El precio depende del alcance; cotizo sin compromiso.</p>
       <div class="svc">
         <div class="card reveal">
           <h3>Página web</h3>
           <p class="dim">Para negocios y empresas que quieren verse bien y que los encuentren.</p>
-          <ul><li>Diseño a la medida</li><li>Botón de WhatsApp</li><li>Ubicación en Google Maps</li></ul>
+          <ul><li>Diseño a la medida</li><li>Panel para editarla sin saber programar</li><li>Botón de WhatsApp</li><li>Ubicación en Google Maps</li></ul>
         </div>
         <div class="card reveal" style="--d:.08s">
           <h3>Modelos 3D</h3>
@@ -831,9 +878,9 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
     </div>
   </section>
 
-  <section class="block alt" id="apoyo">
+  <section class="block" id="apoyo">
     <div class="wrap">
-      <div class="sec-head reveal"><span class="sec-num">XI</span><h2>Apóyame</h2></div>
+      <div class="sec-head reveal"><span class="sec-num">XII</span><h2>Apóyame</h2></div>
       <div class="support reveal">
         <div class="goal">
           <p>Si te gusta lo que hago, puedes apoyarme en Ko-fi. Cada aporte va directo a mi medicina.</p>
