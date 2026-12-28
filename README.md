@@ -9,6 +9,8 @@ Portafolio personal de LeYounTempest: sitio estático de una sola página (`inde
 - **Imágenes de modelos:** copia un `<article class="mcard">` en la sección *Modelos 3D* de `index.html` y cambia imagen, nombre y rol.
 - **Tempest Chronium:** el icono y el fondo del tema Aurelia están en `assets/tempest/`. Para poner una captura del navegador, guárdala ahí y cámbiala en la sección *Tempest Chronium*.
 - **Nodo Cero:** las capturas están en `assets/nodo-cero/` (cada una en `.webp` y `.jpg`). Reemplaza el archivo con el mismo nombre para cambiarla.
+- **Crystalbound:** las capturas están en `assets/crystalbound/`.
+- **Lo nuevo:** cada proyecto tiene una lista `.nuevo`. Agrega un `<li>` arriba con `<time>` para la fecha o versión y borra el más viejo si pasa de cuatro.
 - **Música:** el botón de la sección *Música* lleva al video en YouTube. Para otra canción, copia el bloque `.cancion` y cambia título, texto y enlace.
 - **Capturas de Alice o del juego:** guarda la imagen en `assets/` y cámbiala en la galería correspondiente.
 - **Donadores de Ko-fi:** copia un `<li>` de la lista `.donors` con el nombre (con su permiso) y borra el `<li class="vacio">`.

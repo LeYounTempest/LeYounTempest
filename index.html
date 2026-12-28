@@ -233,6 +233,10 @@ section.alt { background: var(--bg-alt); }
 @media (max-width: 860px) { .destacado { grid-template-columns: 1fr; } .tempest-arte { order: -1; } .funciones { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .funciones { grid-template-columns: 1fr; } .tempest-icono { width: 64px; height: 64px; border-radius: 16px; } }
 
+.nuevo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.nuevo li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--ink-dim); font-size: 17px; }
+.nuevo time { color: var(--accent); font-weight: 700; }
+@media (max-width: 560px) { .nuevo li { grid-template-columns: 1fr; gap: 2px; } }
 /* servicios */
 .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
 .svc .card { padding: var(--sp-4) var(--sp-4) var(--sp-5); }
@@ -381,6 +385,15 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
           <li><b>Extensiones</b>Instala extensiones de la tienda de Chrome, y antes te enseña qué podrán hacer.</li>
           <li><b>Llega con tus cosas</b>Importa marcadores, historial y contraseñas de Chrome, Edge, Brave o Firefox.</li>
           <li><b>Aurelia dentro</b>Panel lateral de Aurelia y un asistente que busca, abre y resume una página en un paso.</li>
+        </ul>
+      </div>
+      <div class="subbloque reveal">
+        <h3 class="eyebrow">Lo nuevo</h3>
+        <ul class="nuevo">
+          <li><time>0.1.33 · 26 dic</time>Continuar con Google funciona en sitios como Pinterest.</li>
+          <li><time>0.1.31</time>Clic derecho en una foto para copiarla o guardarla, también en sitios que la tapan con una capa.</li>
+          <li><time>0.1.30</time>Extensiones de la tienda de Chrome, como Immersive Translate y Dark Reader.</li>
+          <li><time>0.1.28</time>Espacios de trabajo, pantalla dividida, contraseñas y límite de CPU por pestaña.</li>
         </ul>
       </div>
     </div>
@@ -684,10 +697,20 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
                  alt="Mesa de armado de torres de Nodo Cero: una torre con ametralladora dentro de un volumen marcado en dorado, con la base para estructura y blindaje y arriba el área para armas"></picture>
             <figcaption>Mesa de armado de torres</figcaption>
           </figure>
-          <figure class="shot shot-wide">
+          <figure class="shot">
             <picture><source type="image/webp" srcset="assets/nodo-cero/prensa.webp 1280w"><img src="assets/nodo-cero/prensa.jpg" width="1280" height="722" loading="lazy" decoding="async"
                  alt="Ventana de la prensa de placas en Nodo Cero: la máquina trabajando una receta de material a placa, con su avance al 98 por ciento"></picture>
             <figcaption>Máquinas de la base, como la prensa de placas</figcaption>
+          </figure>
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/nodo-cero/bandas.webp 1280w"><img src="assets/nodo-cero/bandas.jpg" width="1280" height="723" loading="lazy" decoding="async"
+                 alt="Vista desde arriba de las bandas de transporte de Nodo Cero: bandas con flechas naranjas que rodean una máquina, con el filtro de placa marcado"></picture>
+            <figcaption>Bandas de transporte con filtro</figcaption>
+          </figure>
+          <figure class="shot shot-wide">
+            <picture><source type="image/webp" srcset="assets/nodo-cero/exterior.webp 1280w"><img src="assets/nodo-cero/exterior.jpg" width="1280" height="723" loading="lazy" decoding="async"
+                 alt="El vehículo de Nodo Cero estacionado fuera de la base, en un valle rocoso de tonos rojizos con rocas y plantas verdes"></picture>
+            <figcaption>Afuera de la base, con el vehículo</figcaption>
           </figure>
         </div>
         <ul class="funciones" style="margin-top:var(--sp-4)">
@@ -697,6 +720,14 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
           <li><b>Investigación</b>Una mesa en la base donde desbloqueas máquinas y piezas.</li>
           <li><b>Cadena de metal</b>Del hierro al lingote, a la placa y a la placa reforzada, con máquinas que suben de nivel.</li>
           <li><b>Bóvedas</b>Una bóveda central guarda todo, y las inalámbricas surten a las máquinas sin bandas.</li>
+        </ul>
+      </div>
+      <div class="subbloque reveal">
+        <h3 class="eyebrow">Lo nuevo</h3>
+        <ul class="nuevo">
+          <li><time>23 dic</time>El proyecto ya tiene su copia en GitHub, y si una prueba falla no se compila.</li>
+          <li><time>22 dic</time>Las máquinas de varios ingredientes ya no se atascan con varias bandas, y el Taller se desplaza y tiene pestaña de Defensa.</li>
+          <li><time>11 dic</time>Llegaron la mesa de investigación, las torres por piezas y la cadena de metal.</li>
         </ul>
       </div>
     </div>
@@ -716,8 +747,13 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
             <span class="pill">Pruebas automáticas</span>
           </div>
         </div>
-        <p class="dim">Lo pruebo con un pack real de 41 mods, entre ellos 3D Skin Layers, Sodium y Better Combat, para que las armaduras se vean bien quieto, corriendo, agachado y volando.</p>
+        <figure class="shot">
+          <picture><source type="image/webp" srcset="assets/crystalbound/sets.webp 1280w"><img src="assets/crystalbound/sets.jpg" width="1280" height="640" loading="lazy" decoding="async"
+               alt="Los sets de armadura de Crystalbound en fila: rojos, verdes, azules, morados, dorados y blancos, cada uno con su gema"></picture>
+          <figcaption>Los sets de armadura, cada uno con su gema</figcaption>
+        </figure>
       </div>
+      <p class="dim reveal">Lo pruebo con un pack real de 41 mods, entre ellos 3D Skin Layers, Sodium y Better Combat, para que las armaduras se vean bien quieto, corriendo, agachado y volando.</p>
       <div class="subbloque reveal">
         <h3 class="eyebrow">Lo que trae</h3>
         <ul class="funciones">
@@ -727,6 +763,25 @@ footer { padding-block: var(--sp-4) var(--sp-5); color: var(--ink-dim); font-siz
           <li><b>Alas de cristal</b>Los sets de Ópalo y Eternium abren alas de plumas de cristal y vuelan como élitros.</li>
           <li><b>Gemas y bloques</b>Menas nuevas, bloques y gemas para fabricar todo el equipo.</li>
           <li><b>Probado</b>40 pruebas automáticas, todas en verde en la versión actual.</li>
+        </ul>
+        <div class="alice-galeria" style="margin-top:var(--sp-4)">
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/crystalbound/armaduras.webp 780w"><img src="assets/crystalbound/armaduras.jpg" width="780" height="444" loading="lazy" decoding="async"
+                 alt="Dos armaduras de Crystalbound: una blanca y dorada con alas y aureola, y otra negra y morada con cristales celestes"></picture>
+            <figcaption>Eternium y Vacío</figcaption>
+          </figure>
+          <figure class="shot">
+            <picture><source type="image/webp" srcset="assets/crystalbound/alas.webp 420w"><img src="assets/crystalbound/alas.jpg" width="420" height="370" loading="lazy" decoding="async"
+                 alt="Personaje volando de espaldas con la armadura de Ópalo, que abre alas de plumas de cristal en tonos rosa y arcoíris"></picture>
+            <figcaption>Alas de cristal del Ópalo en vuelo</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="subbloque reveal">
+        <h3 class="eyebrow">Lo nuevo</h3>
+        <ul class="nuevo">
+          <li><time>24 dic</time>Metal que refleja la luz, alas de ángel que vuelan, falda que ondea al volar y petos con forma de coraza.</li>
+          <li><time>23 dic</time>20 armas y un arco en 3D, y armaduras con relieve.</li>
         </ul>
       </div>
     </div>
