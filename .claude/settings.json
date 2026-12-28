@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "ponytail@ponytail": true,
+    "claude-mem@thedotmack": true,
+    "impeccable@impeccable": true,
+    "roblox-dev@synced": false
+  }
+}
